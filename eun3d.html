@@ -1,0 +1,215 @@
+# eungame
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="utf-8">
+<title>302호 리얼 공포</title>
+<script src="https://aframe.io/releases/1.4.0/aframe.min.js"></script>
+
+<style>
+body { margin:0; background:black; }
+
+/* 프롤로그 */
+#intro {
+ position:fixed; width:100%; height:100%;
+ background:black; color:white;
+ display:flex; justify-content:center; align-items:center;
+ text-align:center; font-size:18px;
+}
+
+/* 상단 */
+#topbar {
+ position:fixed; top:0; width:100%;
+ background:black; color:white; padding:5px;
+}
+
+/* 카톡 */
+#kakao {
+ position:fixed; bottom:0; width:100%; height:45%;
+ background:#b2c7da; display:none;
+ font-family:-apple-system;
+}
+
+#chatBody { height:80%; overflow:auto; padding:10px; }
+
+.msgRow { display:flex; margin:5px 0; }
+.left { justify-content:flex-start; }
+.right { justify-content:flex-end; }
+
+.bubble { padding:8px; border-radius:10px; max-width:60%; }
+.left .bubble { background:white; }
+.right .bubble { background:#ffe812; }
+
+.time { font-size:10px; margin:0 5px; }
+
+#notif {
+ position:fixed; top:40px; width:100%;
+ background:#333; color:white; padding:10px;
+ display:none;
+}
+</style>
+</head>
+
+<body>
+
+<div id="intro"></div>
+<div id="topbar">남은시간 30:00 | 힌트 3회</div>
+<div id="notif"></div>
+<div id="kakao"><div id="chatBody"></div></div>
+
+<!-- 사운드 -->
+<audio id="bgm" loop>
+<source src="https://www.fesliyanstudios.com/play-mp3/4386">
+</audio>
+
+<audio id="msgSound">
+<source src="https://www.soundjay.com/button/beep-07.mp3">
+</audio>
+
+<audio id="doorSound">
+<source src="https://www.soundjay.com/door/door-closing-1.mp3">
+</audio>
+
+<audio id="scare">
+<source src="https://www.soundjay.com/human/scream-01.mp3">
+</audio>
+
+<a-scene>
+<a-camera position="0 1.6 0"></a-camera>
+
+<!-- 방1 -->
+<a-entity id="room1">
+<a-box position="0 0 -5" width="10" height="5" depth="10" color="#222"></a-box>
+<a-box id="door1" position="0 1 -4.9" width="1" height="2" color="brown"></a-box>
+<a-sphere id="clock" position="-2 2 -4" radius="0.3" color="white"></a-sphere>
+</a-entity>
+
+<!-- 방2 -->
+<a-entity id="room2" visible="false">
+<a-box position="0 0 -5" width="10" height="5" depth="10" color="#333"></a-box>
+<a-box id="door2" position="0 1 -4.9" width="1" height="2" color="brown"></a-box>
+<a-box id="fridge" position="2 1 -4" width="1" height="2" color="white"></a-box>
+</a-entity>
+
+<!-- 방3 -->
+<a-entity id="room3" visible="false">
+<a-box position="0 0 -5" width="10" height="5" depth="10" color="#111"></a-box>
+<a-box id="door3" position="0 1 -4.9" width="1" height="2" color="brown"></a-box>
+<a-plane id="photo" position="2 1.5 -4" width="1" height="1" color="gray"></a-plane>
+</a-entity>
+
+<!-- 방4 -->
+<a-entity id="room4" visible="false">
+<a-box position="0 0 -5" width="10" height="5" depth="10" color="black"></a-box>
+</a-entity>
+
+</a-scene>
+
+<script>
+
+/* ---------- 프롤로그 ---------- */
+
+let story=[
+"너, 은혜, 민교는 실종 사건을 조사한다",
+"마지막 위치는 302호",
+"은혜가 먼저 문을 연다",
+"\"여기 뭔가 이상해\"",
+"문이 닫힌다",
+"쿵",
+"핸드폰 알림이 온다",
+"은혜: 나 이미 나왔는데?",
+"...게임 시작"
+];
+
+let i=0;
+function intro(){
+ if(i<story.length){
+  document.getElementById("intro").innerText=story[i++];
+  setTimeout(intro,2000);
+ } else {
+  document.getElementById("intro").style.display="none";
+  startGame();
+ }
+}
+intro();
+
+/* ---------- 게임 시작 ---------- */
+
+function startGame(){
+ document.getElementById("bgm").play();
+ startChat();
+}
+
+/* ---------- 카톡 ---------- */
+
+function notify(text){
+ let n=document.getElementById("notif");
+ n.innerText=text;
+ n.style.display="block";
+ setTimeout(()=>n.style.display="none",2000);
+}
+
+function msg(text){
+ document.getElementById("msgSound").play();
+ notify("카카오톡 - "+text);
+
+ let body=document.getElementById("chatBody");
+ let row=document.createElement("div");
+ row.className="msgRow left";
+
+ let bubble=document.createElement("div");
+ bubble.className="bubble";
+ bubble.innerText=text;
+
+ row.appendChild(bubble);
+ body.appendChild(row);
+
+ document.getElementById("kakao").style.display="block";
+}
+
+/* 카톡 흐름 */
+function startChat(){
+ setTimeout(()=>msg("여기 이상해"),2000);
+ setTimeout(()=>msg("문 잠겼어"),5000);
+ setTimeout(()=>msg("나 이미 나왔는데?"),8000);
+ setTimeout(()=>msg("너 혼자야"),12000);
+}
+
+/* ---------- 타이머 ---------- */
+
+let time=1800;
+setInterval(()=>{
+ time--;
+ let m=Math.floor(time/60);
+ let s=time%60;
+ document.getElementById("topbar").innerText=
+ "남은시간 "+m+":"+("0"+s).slice(-2)+" | 힌트 3";
+},1000);
+
+/* ---------- 퍼즐 (10개 중 일부 핵심) ---------- */
+
+let solved1=false;
+
+document.querySelector("#clock").onclick=()=>{
+ alert("3:15");
+ solved1=true;
+};
+
+document.querySelector("#door1").onclick=()=>{
+ if(solved1){
+  document.getElementById("doorSound").play();
+  document.querySelector("#room1").setAttribute("visible","false");
+  document.querySelector("#room2").setAttribute("visible","true");
+ }
+};
+
+/* 갑툭튀 */
+setTimeout(()=>{
+ document.getElementById("scare").play();
+ alert("뒤를 돌아봐");
+},25000);
+
+</script>
+
+</body>
+</html>
